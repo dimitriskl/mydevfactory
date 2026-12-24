@@ -47,6 +47,22 @@ class ValidatorFailureTests(unittest.TestCase):
     def test_missing_updater(self) -> None:
         self.check_missing_file("install/update.sh")
 
+    def test_missing_python_pin_even_if_manifest_also_removed(self) -> None:
+        def change(repo, _):
+            for file in ("install/pins.txt", "install/agents.txt"):
+                path = repo / file
+                lines = path.read_text(encoding="utf-8").splitlines()
+                path.write_text("\n".join(line for line in lines if "python-code-reviewer" not in line) + "\n", encoding="utf-8")
+
+        self.check_invalid_repo(change, "install/pins.txt missing required agent python-code-reviewer")
+
+    def test_duplicate_agent_in_manifest(self) -> None:
+        def change(repo, _):
+            with (repo / "install/agents.txt").open("a", encoding="utf-8") as manifest:
+                manifest.write("python-qa-automation-engineer\n")
+
+        self.check_invalid_repo(change, "install/agents.txt and install/pins.txt list different agents")
+
     def test_stale_readme_version(self) -> None:
         def change(repo, _):
             readme = repo / "README.md"

@@ -8,3 +8,6 @@ ui-ux-developer
 software-architect
 data-analyst-bi-expert
 securitycode
+python-code-reviewer
+python-qa-automation-engineer
+python-expert-developer

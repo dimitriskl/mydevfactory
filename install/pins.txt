@@ -14,3 +14,6 @@ agent ui-ux-developer ce92c1d0b783dc63a104f0bc3ae203cf99cf1784
 agent software-architect c8ea135d3fad4474675925f5f66743d030a9d26c
 agent data-analyst-bi-expert bc80dd6a11546b0812f4e420ed81ba58002a7a4d
 agent securitycode e5c51c095039edf996c7570eef4939fd38f5b647
+agent python-code-reviewer f2e999ab4c63784483cc5ba84524a090ca4bdffa
+agent python-qa-automation-engineer 681ebd25f40173f1bc97bfde7dc0007f8091bb0f
+agent python-expert-developer 6f7c052a690f261d0c834711cb7ce7083547af59

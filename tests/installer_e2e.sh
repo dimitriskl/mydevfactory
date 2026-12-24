@@ -426,13 +426,26 @@ else
 fi
 md_count="$(find "$PERSONAL_HOME/.claude/agents" -maxdepth 1 -name '*.md' ! -name '*.bak-*' | wc -l | tr -d ' ')"
 toml_count="$(find "$PERSONAL_HOME/.codex/agents" -maxdepth 1 -name '*.toml' ! -name '*.bak-*' | wc -l | tr -d ' ')"
-if [ "$md_count" = "9" ] && [ "$toml_count" = "9" ]; then
-  ok "personal install places 9 agents in both hosts"
+expected_agent_count="$(awk '$1=="agent" { n++ } END { print n+0 }' "$PINS")"
+if [ "$md_count" = "$expected_agent_count" ] && [ "$toml_count" = "$expected_agent_count" ]; then
+  ok "personal install places $expected_agent_count agents in both hosts"
 else
   bad "personal install placed $md_count markdown and $toml_count toml files"
 fi
 test -s "$PERSONAL_HOME/.claude/agents/securitycode.md" && test -s "$PERSONAL_HOME/.codex/agents/securitycode.toml" \
   && ok "securitycode installed for both hosts" || bad "securitycode missing from one or both hosts"
+for python_agent in python-expert-developer python-code-reviewer python-qa-automation-engineer; do
+  python_sha="$(agent_sha "$python_agent")"
+  python_raw="https://raw.githubusercontent.com/dimitriskl/${python_agent}/${python_sha}"
+  curl -fsSL "$python_raw/.claude/agents/$python_agent.md" -o "$CASE/python-agent.md"
+  curl -fsSL "$python_raw/.codex/agents/$python_agent.toml" -o "$CASE/python-agent.toml"
+  if cmp -s "$CASE/python-agent.md" "$PERSONAL_HOME/.claude/agents/$python_agent.md" &&
+     cmp -s "$CASE/python-agent.toml" "$PERSONAL_HOME/.codex/agents/$python_agent.toml"; then
+    ok "$python_agent matches pinned repository in both hosts"
+  else
+    bad "$python_agent is missing or differs from pinned repository"
+  fi
+done
 remote_md="$CASE/remote.md"
 remote_toml="$CASE/remote.toml"
 remote_skill="$CASE/remote-skill.md"
@@ -572,6 +585,10 @@ launch "$PROJ_HOME" "$PROJ_A" "$OUT" "$ERR" bash "$INSTALL" --scope project
 assert_status "fresh project install exits 0" 0 "$OUT" "$ERR"
 assert_grep "$OUT" "Scope: project (" "project install announces project scope"
 assert_grep "$OUT" "Config: .mydevfactory.json added" "project install adds the workflow file"
+for python_agent in python-expert-developer python-code-reviewer python-qa-automation-engineer; do
+  test -s "$PROJ_A/.claude/agents/$python_agent.md" && test -s "$PROJ_A/.codex/agents/$python_agent.toml" \
+    && ok "project installs $python_agent" || bad "project missing $python_agent"
+done
 if [ -d "$PROJ_HOME/.claude/agents" ] || [ -d "$PROJ_HOME/.agents" ]; then
   bad "project install wrote agents into the user directory"
 else

@@ -474,7 +474,23 @@ $tomlDir = Join-Path $c.Home ".codex/agents"
 if ((Test-Path (Join-Path $claudeAgents "securitycode.md")) -and (Test-Path (Join-Path $tomlDir "securitycode.toml"))) { Ok "securitycode installed for both hosts" } else { Bad "securitycode missing from one or both hosts" }
 $mdCount = if (Test-Path -LiteralPath $claudeAgents) { @(Get-ChildItem -LiteralPath $claudeAgents -Filter *.md).Count } else { 0 }
 $tomlCount = if (Test-Path -LiteralPath $tomlDir) { @(Get-ChildItem -LiteralPath $tomlDir -Filter *.toml).Count } else { 0 }
-if ($mdCount -eq 9 -and $tomlCount -eq 9) { Ok "personal install places 9 agents in both hosts" } else { Bad "personal install placed $mdCount markdown and $tomlCount toml files" }
+$expectedAgentCount = @(Select-String -LiteralPath $Pins -Pattern '^agent\s+').Count
+if ($mdCount -eq $expectedAgentCount -and $tomlCount -eq $expectedAgentCount) { Ok "personal install places $expectedAgentCount agents in both hosts" } else { Bad "personal install placed $mdCount markdown and $tomlCount toml files" }
+foreach ($pythonAgent in @("python-expert-developer", "python-code-reviewer", "python-qa-automation-engineer")) {
+    $pythonSha = Agent-Sha $pythonAgent
+    $pythonRaw = "https://raw.githubusercontent.com/dimitriskl/$pythonAgent/$pythonSha"
+    $pythonMd = Join-Path $c.Case "python-agent.md"
+    $pythonToml = Join-Path $c.Case "python-agent.toml"
+    Invoke-WebRequest -UseBasicParsing -Uri "$pythonRaw/.claude/agents/$pythonAgent.md" -OutFile $pythonMd | Out-Null
+    Invoke-WebRequest -UseBasicParsing -Uri "$pythonRaw/.codex/agents/$pythonAgent.toml" -OutFile $pythonToml | Out-Null
+    $installedPythonMd = Join-Path $claudeAgents "$pythonAgent.md"
+    $installedPythonToml = Join-Path $tomlDir "$pythonAgent.toml"
+    if ((Test-Path $installedPythonMd) -and (Test-Path $installedPythonToml) -and
+        (Get-FileHash $pythonMd).Hash -eq (Get-FileHash $installedPythonMd).Hash -and
+        (Get-FileHash $pythonToml).Hash -eq (Get-FileHash $installedPythonToml).Hash) {
+        Ok "$pythonAgent matches pinned repository in both hosts"
+    } else { Bad "$pythonAgent is missing or differs from pinned repository" }
+}
 $remoteMd = Join-Path $c.Case "remote.md"
 $remoteToml = Join-Path $c.Case "remote.toml"
 $remoteSkill = Join-Path $c.Case "remote-skill.md"
@@ -557,6 +573,9 @@ $code = Invoke-Install $c $Install @("--scope", "Project") $null $null "file" $p
 Assert-Status $code 0 "fresh project install exits 0" $c
 Assert-Has $c.Out "Scope: project (" "project install announces project scope"
 Assert-Has $c.Out "Config: .mydevfactory.json added" "project install adds the workflow file"
+foreach ($pythonAgent in @("python-expert-developer", "python-code-reviewer", "python-qa-automation-engineer")) {
+    if ((Test-Path (Join-Path $projA ".claude/agents/$pythonAgent.md")) -and (Test-Path (Join-Path $projA ".codex/agents/$pythonAgent.toml"))) { Ok "project installs $pythonAgent" } else { Bad "project missing $pythonAgent" }
+}
 if ((Test-Path (Join-Path $c.Home ".claude/agents")) -or (Test-Path (Join-Path $c.Home ".agents"))) { Bad "project install wrote agents into the user directory" } else { Ok "project install does not write agents into the user directory" }
 $marker = (Read-Text (Join-Path $projA ".engineering-judgment/install-scope")).Trim()
 if ($marker -ceq "project") { Ok "mixed-case scope is stored as project" } else { Bad "project scope marker is missing or not normalized" }
