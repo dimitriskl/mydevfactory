@@ -155,7 +155,8 @@ for f in sorted((root / "skills").rglob("*.md")) + ([root / "README.md"] if (roo
             errors.append(f"{f.relative_to(root).as_posix()}:{n} orchestrator label without brackets")
 # One-command installer for the skill and every agent, on Windows, Linux and macOS.
 REQUIRED["install/agents.txt"] = ["requirements-analyst", "csharp-expert-developer", "angular-typescript-developer",
-                                  "qa-automation-engineer", "senior-code-reviewer", "securitycode"]
+                                  "qa-automation-engineer", "senior-code-reviewer", "securitycode",
+                                  "python-expert-developer", "python-code-reviewer", "python-qa-automation-engineer"]
 REQUIRED["install/install.sh"] = ["install/agents.txt", "install/pins.txt", "skills add", "install-scope", "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE", "model_auto_compact_token_limit", "Node.js 22.20", "Rerunning is safe.", ".bak-"]
 REQUIRED["install/install.ps1"] = REQUIRED["install/install.sh"]
 REQUIRED["README.md"] += [
@@ -281,15 +282,21 @@ if pins_path.is_file():
             errors.append(f"install/pins.txt:{n} unknown kind {kind}")
     if not hub or hub[0] != "mydevfactory":
         errors.append("install/pins.txt hub repo must be mydevfactory")
-    if len(agents) != 9:
-        errors.append(f"install/pins.txt has {len(agents)} agents, expected 9")
+    required_agents = {
+        "requirements-analyst", "csharp-expert-developer", "angular-typescript-developer",
+        "qa-automation-engineer", "senior-code-reviewer", "ui-ux-developer",
+        "software-architect", "data-analyst-bi-expert", "securitycode",
+        "python-expert-developer", "python-code-reviewer", "python-qa-automation-engineer",
+    }
+    for missing in sorted(required_agents - set(agents)):
+        errors.append(f"install/pins.txt missing required agent {missing}")
 if agents_path.is_file() and agents:
     listed = []
     for raw in agents_path.read_text(encoding="utf-8").splitlines():
         line = raw.split("#", 1)[0].strip()
         if line:
             listed.append(line)
-    if set(listed) != set(agents):
+    if len(listed) != len(set(listed)) or set(listed) != set(agents):
         errors.append("install/agents.txt and install/pins.txt list different agents")
 for rel in ("install/install.sh", "install/install.ps1", "install/update.sh", "install/update.ps1"):
     path = root / rel

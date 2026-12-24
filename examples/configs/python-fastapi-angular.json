@@ -1,0 +1,70 @@
+{
+  "agents": {
+    "analyst": {
+      "name": "requirements-analyst",
+      "model": {
+        "claude": "opus",
+        "codex": "gpt-6.1-sol"
+      },
+      "effort": {
+        "claude": "high",
+        "codex": "high"
+      }
+    },
+    "backend": {
+      "name": "python-expert-developer",
+      "model": {
+        "claude": "sonnet",
+        "codex": "gpt-6.1-terra"
+      },
+      "effort": {
+        "claude": "high",
+        "codex": "high"
+      }
+    },
+    "frontend": {
+      "name": "angular-typescript-developer",
+      "model": {
+        "claude": "sonnet",
+        "codex": "gpt-6.1-terra"
+      },
+      "effort": {
+        "claude": "medium",
+        "codex": "medium"
+      }
+    },
+    "qa": {
+      "name": "python-qa-automation-engineer",
+      "model": {
+        "claude": "sonnet",
+        "codex": "gpt-6.1-terra"
+      },
+      "effort": {
+        "claude": "medium",
+        "codex": "medium"
+      }
+    },
+    "reviewer": {
+      "name": "python-code-reviewer",
+      "model": {
+        "claude": "opus",
+        "codex": "gpt-6.1-sol"
+      },
+      "effort": {
+        "claude": "high",
+        "codex": "high"
+      }
+    },
+    "securitycode": {
+      "name": "securitycode",
+      "model": {
+        "claude": "opus",
+        "codex": "gpt-6.1-sol"
+      },
+      "effort": {
+        "claude": "high",
+        "codex": "high"
+      }
+    }
+  }
+}

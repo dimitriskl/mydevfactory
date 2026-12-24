@@ -2,6 +2,10 @@
 
 [Install](#30-second-start) · [Update an existing installation](#updating-the-skill) · [Full changelog](CHANGELOG.md)
 
+## What's new in v4.3.0 (unreleased)
+
+- Install dedicated Python development, code review and QA agents for both Codex and Claude Code using the same pinned repository downloads as existing agents. Python projects opt in without changing existing role maps.
+
 ## What's new in v4.2.1
 
 - Choose the parent folder for new parallel worktrees when the orchestrator asks. It creates one subfolder per repository and slice under your chosen path.
@@ -331,6 +335,12 @@ The skill works with any agents. These are the ones it was built and tested with
 | `qa` | qa-automation-engineer | Checks every acceptance criterion, read-only; writes its own verdict | [repo](https://github.com/dimitriskl/qa-automation-engineer) |
 | `securitycode` | securitycode | Reviews code security and reports findings without changing code | [repo](https://github.com/dimitriskl/securitycode) |
 | `reviewer` | senior-code-reviewer (v1.2.0) | Reviews each slice, read-only except its own verdict | [repo](https://github.com/dimitriskl/senior-code-reviewer) |
+
+### Python projects (opt-in)
+
+The pinned installer and updater also download [python-expert-developer](https://github.com/dimitriskl/python-expert-developer), [python-code-reviewer](https://github.com/dimitriskl/python-code-reviewer) and [python-qa-automation-engineer](https://github.com/dimitriskl/python-qa-automation-engineer), specialized in Python, FastAPI, PostgreSQL/pgvector, pytest and document/RAG pipelines. All three definitions install in both hosts in the selected scope, with the same backup and update behavior as the other agents.
+
+In a Python project's `.mydevfactory.json`, change `agents.reviewer.name` to `python-code-reviewer` and `agents.qa.name` to `python-qa-automation-engineer`. Keep your existing per-role model and effort settings. Set `agents.backend.name` to `python-expert-developer`; restart the coding-agent session after installing or updating. A complete opt-in example is [Python + Angular role map](examples/configs/python-fastapi-angular.json). Use the frontend role only for an applicable frontend stack. The general defaults and existing project configurations are preserved.
 
 Also available: [ui-ux-developer](https://github.com/dimitriskl/ui-ux-developer) (an alternative `frontend` focused on UX and accessibility), [software-architect](https://github.com/dimitriskl/software-architect) (for design questions outside the board) and [data-analyst-bi-expert](https://github.com/dimitriskl/data-analyst-bi-expert) (an alternative `analyst` for data-heavy and BI work).
 
